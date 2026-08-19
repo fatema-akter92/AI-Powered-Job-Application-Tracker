@@ -1,0 +1,189 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}{{ application.job_title }} at {{ application.company_name }} - AI Job Tracker{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'application_list' %}" class="text-decoration-none text-muted small"><i class="fa-solid fa-arrow-left me-1"></i> Back to Applications</a>
+</div>
+
+<!-- Header Card -->
+<div class="card shadow-sm border-0 mb-4 p-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <h2 class="fw-bold mb-0">{{ application.job_title }}</h2>
+                <span class="badge {{ application.status_badge_class }} fs-6">{{ application.status }}</span>
+            </div>
+            <h5 class="text-secondary fw-normal mb-2"><i class="fa-solid fa-building me-1"></i> {{ application.company_name }}</h5>
+            
+            <div class="d-flex flex-wrap align-items-center gap-3 text-muted small mt-3">
+                {% if application.location %}
+                    <span><i class="fa-solid fa-location-dot text-danger me-1"></i> {{ application.location }}</span>
+                {% endif %}
+                {% if application.salary %}
+                    <span><i class="fa-solid fa-sack-dollar text-success me-1"></i> {{ application.salary }}</span>
+                {% endif %}
+                <span><i class="fa-regular fa-calendar me-1 text-primary"></i> Applied on {{ application.application_date|date:"F d, Y" }}</span>
+                {% if application.job_url %}
+                    <a href="{{ application.job_url }}" target="_blank" class="text-primary text-decoration-none"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i> View Job Post</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'ai_analysis' application.pk %}" class="btn btn-outline-success">
+                <i class="fa-solid fa-robot me-1"></i> AI Job Analysis
+            </a>
+            <a href="{% url 'interview_create' application.pk %}" class="btn btn-outline-warning text-dark">
+                <i class="fa-solid fa-calendar-plus me-1"></i> Add Interview
+            </a>
+            <a href="{% url 'application_edit' application.pk %}" class="btn btn-outline-secondary">
+                <i class="fa-solid fa-pen-to-square me-1"></i> Edit
+            </a>
+            <a href="{% url 'application_delete' application.pk %}" class="btn btn-outline-danger">
+                <i class="fa-solid fa-trash me-1"></i> Delete
+            </a>
+        </div>
+    </div>
+
+    <!-- Status Lifecycle Progress Bar -->
+    <hr class="my-4">
+    <div class="px-2">
+        <span class="small fw-bold text-uppercase text-muted d-block mb-2">Application Pipeline Status</span>
+        <div class="d-flex flex-wrap gap-1 justify-content-between text-center align-items-center">
+            {% for code, label in application.STATUS_CHOICES %}
+                <div class="flex-fill p-2 rounded 
+                    {% if application.status == code %}bg-primary text-white fw-bold shadow-sm{% else %}bg-light text-muted border{% endif %}">
+                    <small>{{ label }}</small>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Details & Description -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0"><i class="fa-solid fa-file-lines me-2 text-primary"></i> Job Description</h5>
+            </div>
+            <div class="card-body">
+                {% if application.job_description %}
+                    <p style="white-space: pre-line; line-height: 1.6;" class="text-secondary mb-0">{{ application.job_description }}</p>
+                {% else %}
+                    <p class="text-muted italic mb-0">No detailed job description provided. Edit this application to add one for AI Analysis!</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if application.notes %}
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0"><i class="fa-solid fa-note-sticky me-2 text-warning"></i> Personal Notes & Contact Info</h5>
+            </div>
+            <div class="card-body">
+                <p style="white-space: pre-line;" class="text-dark mb-0">{{ application.notes }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Scheduled Interviews Section -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0"><i class="fa-solid fa-comments me-2 text-info"></i> Interview Management</h5>
+                <a href="{% url 'interview_create' application.pk %}" class="btn btn-sm btn-primary rounded-pill">
+                    <i class="fa-solid fa-plus me-1"></i> Schedule Interview
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if interviews %}
+                <div class="list-group list-group-flush">
+                    {% for interview in interviews %}
+                    <div class="list-group-item p-3">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <span class="badge bg-warning text-dark me-2">{{ interview.interview_type }}</span>
+                                <span class="fw-bold"><i class="fa-regular fa-clock me-1 text-primary"></i> {{ interview.interview_date|date:"F d, Y @ h:i A" }}</span>
+                            </div>
+                            <a href="{% url 'interview_delete' interview.pk %}" class="text-danger small" title="Delete Interview" onclick="return confirm('Delete this interview schedule?');">
+                                <i class="fa-solid fa-trash"></i>
+                            </a>
+                        </div>
+                        {% if interview.meeting_link %}
+                            <div class="small mb-2">
+                                <i class="fa-solid fa-link text-muted me-1"></i>
+                                <a href="{{ interview.meeting_link }}" target="_blank" class="text-primary">{{ interview.meeting_link }}</a>
+                            </div>
+                        {% endif %}
+                        {% if interview.notes %}
+                            <p class="small text-muted mb-0 bg-light p-2 rounded border" style="white-space: pre-line;">{{ interview.notes }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <p class="mb-0 small">No interviews scheduled yet for this position.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: AI Analysis Card & Metadata -->
+    <div class="col-lg-4">
+        <!-- AI Card Summary -->
+        <div class="card shadow-sm border-0 mb-4 bg-white border-start border-success border-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-success"><i class="fa-solid fa-robot me-2"></i> AI Assistant Overview</h5>
+            </div>
+            <div class="card-body">
+                {% if ai_analysis %}
+                    <div class="text-center mb-3 p-3 bg-light rounded">
+                        <span class="text-muted small text-uppercase fw-semibold d-block">AI Job Match Score</span>
+                        <h2 class="fw-bold text-success mb-0 display-6">{{ ai_analysis.match_score }}%</h2>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-1">Key Summary:</h6>
+                    <p class="small text-muted" style="line-height: 1.5;">{{ ai_analysis.job_summary|truncatewords:40 }}</p>
+                    <a href="{% url 'ai_analysis' application.pk %}" class="btn btn-success w-100 btn-sm rounded-pill mt-2">
+                        <i class="fa-solid fa-wand-magic-sparkles me-1"></i> View Full AI Insights
+                    </a>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="fa-solid fa-wand-magic-sparkles fs-1 text-success opacity-50 mb-2"></i>
+                        <p class="small text-muted mb-3">Generate AI insights, skills extraction, prep questions, and match score!</p>
+                        <a href="{% url 'ai_analysis' application.pk %}" class="btn btn-outline-success w-100 btn-sm rounded-pill">
+                            Run AI Description Analyzer
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Category & Tags Metadata -->
+        <div class="card shadow-sm border-0 p-3">
+            <h6 class="fw-bold mb-3"><i class="fa-solid fa-tags text-primary me-2"></i> Classification & Tags</h6>
+            <div class="mb-3">
+                <span class="small text-muted d-block fw-semibold mb-1">Category</span>
+                {% if application.category %}
+                    <span class="badge bg-primary fs-6">{{ application.category.name }}</span>
+                {% else %}
+                    <span class="text-muted small italic">Uncategorized</span>
+                {% endif %}
+            </div>
+            <div>
+                <span class="small text-muted d-block fw-semibold mb-1">Tags</span>
+                {% if application.tags.all %}
+                    {% for tag in application.tags.all %}
+                        <span class="badge bg-secondary me-1 mb-1">{{ tag.name }}</span>
+                    {% endfor %}
+                {% else %}
+                    <span class="text-muted small italic">No tags added</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

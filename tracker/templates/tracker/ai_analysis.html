@@ -1,0 +1,80 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}AI Job Description Analysis - {{ application.job_title }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'application_detail' application.pk %}" class="text-decoration-none text-muted small"><i class="fa-solid fa-arrow-left me-1"></i> Back to Application Details</a>
+</div>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="fa-solid fa-robot text-success me-2"></i> AI Job Description Analysis</h2>
+        <p class="text-muted small mb-0">AI-extracted summary, required skills, tech stack, prep tips, match score, and interview questions for <strong>{{ application.job_title }}</strong> at <strong>{{ application.company_name }}</strong>.</p>
+    </div>
+    <div>
+        <form method="post" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-success rounded-pill px-3 shadow-sm">
+                <i class="fa-solid fa-rotate me-1"></i> Regenerate AI Insights
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Top Row: Match Score & Job Summary -->
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 bg-white h-100 p-4 text-center border-top border-success border-4">
+            <span class="text-muted small fw-semibold text-uppercase d-block mb-1">AI Job Match Score</span>
+            <div class="d-inline-flex align-items-center justify-content-center bg-success-subtle text-success rounded-circle my-3" style="width: 100px; height: 100px;">
+                <span class="display-6 fw-bold">{{ analysis.match_score }}%</span>
+            </div>
+            <p class="small text-muted mb-0">High relevance match based on extracted requirements, technical breadth, and experience criteria.</p>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0 bg-white h-100 p-4">
+            <h5 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-file-contract me-2"></i> Executive Job Summary</h5>
+            <p style="line-height: 1.7;" class="text-dark mb-0">{{ analysis.job_summary }}</p>
+        </div>
+    </div>
+
+    <!-- Skills & Tech Stack Row -->
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 bg-white h-100 p-4">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-list-check text-info me-2"></i> Required Skills</h5>
+            <div style="white-space: pre-line;" class="text-secondary small fw-medium mb-0">{{ analysis.required_skills }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 bg-white h-100 p-4">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-layer-group text-primary me-2"></i> Important Technologies</h5>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                {% for tech in analysis.important_technologies.split %}
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-6 py-2 px-3">{{ tech|cut:"," }}</span>
+                {% endfor %}
+            </div>
+            <h6 class="fw-bold mt-2 text-dark"><i class="fa-solid fa-briefcase text-secondary me-2"></i> Required Experience</h6>
+            <p class="small text-muted mb-0">{{ analysis.required_experience }}</p>
+        </div>
+    </div>
+
+    <!-- Interview Preparation Suggestions & AI Question Generator -->
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 bg-white h-100 p-4 border-start border-warning border-4">
+            <h5 class="fw-bold mb-3 text-warning-emphasis"><i class="fa-solid fa-lightbulb text-warning me-2"></i> Interview Preparation Suggestions</h5>
+            <div style="white-space: pre-line; line-height: 1.6;" class="text-secondary small mb-0">{{ analysis.interview_suggestions }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 bg-white h-100 p-4 border-start border-primary border-4">
+            <h5 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-circle-question me-2"></i> Generated Interview Questions</h5>
+            <div style="white-space: pre-line; line-height: 1.6;" class="text-dark small fw-medium mb-0">{{ analysis.generated_questions }}</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

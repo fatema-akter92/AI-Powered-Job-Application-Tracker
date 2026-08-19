@@ -1,0 +1,125 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Applications List - AI Job Tracker{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="fa-solid fa-list-check text-primary me-2"></i> Job Applications</h2>
+        <p class="text-muted small mb-0">Search, filter, and track all your target positions.</p>
+    </div>
+    <div>
+        <a href="{% url 'application_create' %}" class="btn btn-primary rounded-pill px-4 shadow-sm">
+            <i class="fa-solid fa-plus me-1"></i> Add New Application
+        </a>
+    </div>
+</div>
+
+<!-- Search & Filtering Card -->
+<div class="card p-3 mb-4 bg-white border-0 shadow-sm">
+    <form method="get" class="row g-2">
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                <input type="text" name="q" value="{{ query }}" class="form-control border-start-0 bg-light" placeholder="Search by job title or company...">
+            </div>
+        </div>
+        <div class="col-md-2">
+            <select name="status" class="form-select bg-light">
+                <option value="">-- All Statuses --</option>
+                {% for code, label in status_choices %}
+                    <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="category" class="form-select bg-light">
+                <option value="">-- All Categories --</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if category_filter == cat.id|stringformat:"i" %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <input type="text" name="location" value="{{ location_filter }}" class="form-control bg-light" placeholder="Filter location...">
+        </div>
+        <div class="col-md-1 d-flex gap-1">
+            <button type="submit" class="btn btn-primary w-100" title="Apply Filters"><i class="fa-solid fa-filter"></i></button>
+            <a href="{% url 'application_list' %}" class="btn btn-outline-secondary" title="Reset Filters"><i class="fa-solid fa-rotate-left"></i></a>
+        </div>
+    </form>
+</div>
+
+<!-- Application Table Card -->
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        {% if applications %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Job Title & Company</th>
+                        <th>Category & Tags</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Applied Date</th>
+                        <th>AI Analysis</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'application_detail' app.pk %}" class="fw-bold text-dark text-decoration-none hover-primary">
+                                {{ app.job_title }}
+                            </a>
+                            <div class="small text-muted"><i class="fa-solid fa-building me-1"></i> {{ app.company_name }}</div>
+                        </td>
+                        <td>
+                            {% if app.category %}
+                                <span class="badge bg-secondary mb-1">{{ app.category.name }}</span>
+                            {% endif %}
+                            <div>
+                                {% for tag in app.tags.all %}
+                                    <span class="badge bg-light text-dark border me-1">{{ tag.name }}</span>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td class="small">{{ app.location|default:"--" }}</td>
+                        <td><span class="badge {{ app.status_badge_class }}">{{ app.status }}</span></td>
+                        <td class="small text-muted">{{ app.application_date|date:"M d, Y" }}</td>
+                        <td>
+                            {% if app.ai_analysis %}
+                                <a href="{% url 'ai_analysis' app.pk %}" class="btn btn-xs btn-outline-success rounded-pill px-2 py-0">
+                                    <i class="fa-solid fa-robot me-1"></i> Score: {{ app.ai_analysis.match_score }}%
+                                </a>
+                            {% else %}
+                                <a href="{% url 'ai_analysis' app.pk %}" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0">
+                                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Analyze
+                                </a>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'application_detail' app.pk %}" class="btn btn-light border" title="View"><i class="fa-solid fa-eye text-primary"></i></a>
+                                <a href="{% url 'application_edit' app.pk %}" class="btn btn-light border" title="Edit"><i class="fa-solid fa-pen-to-square text-secondary"></i></a>
+                                <a href="{% url 'application_delete' app.pk %}" class="btn btn-light border" title="Delete"><i class="fa-solid fa-trash text-danger"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="fa-solid fa-magnifying-glass fs-1 text-secondary opacity-50 mb-2"></i>
+            <p class="mb-2">No applications found matching your filter criteria.</p>
+            <a href="{% url 'application_list' %}" class="btn btn-sm btn-outline-primary me-2">Clear Filters</a>
+            <a href="{% url 'application_create' %}" class="btn btn-sm btn-primary">Add Application</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Schedule Interview - AI Job Tracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center my-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="card p-4 shadow-sm border-0">
+            <div class="mb-4">
+                <h4 class="fw-bold mb-1"><i class="fa-solid fa-calendar-plus text-warning me-2"></i> Schedule Interview</h4>
+                <p class="text-muted small mb-0">For {{ application.job_title }} at {{ application.company_name }}</p>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="{{ form.interview_type.id_for_label }}" class="form-label fw-semibold small">Interview Stage / Type *</label>
+                    {{ form.interview_type }}
+                </div>
+                <div class="mb-3">
+                    <label for="{{ form.interview_date.id_for_label }}" class="form-label fw-semibold small">Date & Time *</label>
+                    {{ form.interview_date }}
+                </div>
+                <div class="mb-3">
+                    <label for="{{ form.meeting_link.id_for_label }}" class="form-label fw-semibold small">Meeting Link (Zoom/Google Meet/Teams)</label>
+                    {{ form.meeting_link }}
+                </div>
+                <div class="mb-4">
+                    <label for="{{ form.notes.id_for_label }}" class="form-label fw-semibold small">Preparation & Notes</label>
+                    {{ form.notes }}
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{% url 'application_detail' application.pk %}" class="btn btn-light border">Cancel</a>
+                    <button type="submit" class="btn btn-warning text-dark fw-semibold px-4"><i class="fa-solid fa-check me-1"></i> Save Schedule</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

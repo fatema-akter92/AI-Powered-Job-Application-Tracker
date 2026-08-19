@@ -1,0 +1,4 @@
+/* Custom UI styling overrides */
+.hover-primary:hover {
+    color: #2563eb !important;
+}
